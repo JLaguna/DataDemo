@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "parentId": null,
+    "title": "Sistema",
+    "icon": "bi-grid",
+    "eventType": "group"
+  },
+  {
+    "id": 2,
+    "parentId": 1,
+    "title": "Dashboard",
+    "icon": "bi-speedometer2",
+    "eventType": "url",
+    "url": "dashboard.html"
+  },
+
+  {
+    "id": 3,
+    "parentId": null,
+    "title": "Inventario",
+    "icon": "bi-box",
+    "eventType": "group"
+  },
+  {
+    "id": 4,
+    "parentId": 3,
+    "title": "Productos",
+    "icon": "bi-box-seam",
+    "eventType": "url",
+    "url": "productos.html"
+  },
+  {
+    "id": 5,
+    "parentId": 3,
+    "title": "Categorías",
+    "icon": "bi-tags",
+    "eventType": "url",
+    "url": "categorias.html"
+  },
+
+  {
+    "id": 6,
+    "parentId": null,
+    "title": "Reportes",
+    "icon": "bi-graph-up",
+    "eventType": "group"
+  },
+  {
+    "id": 7,
+    "parentId": 6,
+    "title": "Stock Actual",
+    "icon": "bi-clipboard-data",
+    "eventType": "js",
+    "menuKey": "reporteStock"
+  },
+
+  {
+    "id": 8,
+    "parentId": null,
+    "title": "Configuración",
+    "icon": "bi-gear",
+    "eventType": "group"
+  },
+  {
+    "id": 9,
+    "parentId": 8,
+    "title": "Usuarios",
+    "icon": "bi-people",
+    "eventType": "modal"
+  }
+]
