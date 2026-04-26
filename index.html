@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sistema de Inventario - Demo</title>
+  <!-- Bootstrap 5.3+ -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    /* Colores primarios */
+    :root {
+      --main-blue: #1877f2;
+      --main-dark-bg: #18191a;
+      --main-dark-text: #e4e6eb;
+      --main-blue-text: #21345b;
+    }
+
+    body[data-theme="dark"] {
+      --bs-body-bg: var(--main-dark-bg);
+      --bs-body-color: var(--main-dark-text);
+      --menu-bg: var(--main-dark-bg);
+      --menu-active: var(--main-blue);
+      --menu-sep: #26282b;
+    }
+    body[data-theme="blue"] {
+      --bs-body-bg: #f4f6fb;
+      --bs-body-color: var(--main-blue-text);
+      --menu-bg: var(--main-blue);
+      --menu-active: #fff;
+      --menu-sep: #b4c4de;
+    }
+
+    /* Menú principal styling */
+    .main-navbar {
+      background: var(--menu-bg);
+      color: var(--bs-body-color);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-radius: 0 0 0.75rem 0.75rem;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+    }
+    .navbar-brand {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .navbar-brand .bi {
+      font-size: 1.7rem;
+      margin-right: .5em;
+      vertical-align: -3px;
+    }
+    .menu-tabs .nav-link {
+      color: var(--bs-body-color);
+      font-weight: 500;
+      border: none;
+      border-radius: .5rem .5rem 0 0;
+      margin-right: 0.2rem;
+      transition: background 0.2s, color 0.2s;
+      position: relative;
+      z-index: 2;
+    }
+    .menu-tabs .nav-link.active, .menu-tabs .nav-link.show {
+      background: var(--menu-active) !important;
+      color: #fff !important;
+      box-shadow: 0px -2px 10px 0px rgba(24,119,242,0.13);
+    }
+    .menu-tabs .nav-link:hover:not(.active) {
+      background: rgba(24,119,242,0.10);
+      color: var(--menu-active);
+    }
+    .menu-group-title {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: #a3a3a3;
+      padding: .25em .6em 0 .7em;
+      margin-bottom: 0;
+    }
+    .menu-sep {
+      border-top: 2px solid var(--menu-sep);
+      margin: 0 0.7em 0.15em 0.7em;
+    }
+
+    /* Offcanvas custom styling */
+    .offcanvas-menu {
+      width: 270px!important;
+      background: var(--menu-bg);
+    }
+    .offcanvas-menu .nav-link, .offcanvas-menu .btn {
+      color: var(--bs-body-color) !important;
+      font-weight: 500;
+      border-radius: .4rem;
+      padding: .55rem 1rem;
+      margin-bottom: 2px;
+      transition: background 0.18s, color 0.18s;
+    }
+    .offcanvas-menu .nav-link.active, .offcanvas-menu .nav-link.show,
+    .offcanvas-menu .btn.active, .offcanvas-menu .btn.show {
+      background: var(--menu-active) !important;
+      color: #fff !important;
+    }
+    .offcanvas-menu .nav-link:hover, .offcanvas-menu .btn:hover {
+      background: rgba(24,119,242,0.10);
+      color: var(--menu-active);
+    }
+    .offcanvas-group-title {
+      padding: 2px 1rem 0.3rem 1.2rem;
+      font-size: 0.92rem;
+      color: #adb7c2;
+      font-weight: 500;
+    }
+    .offcanvas-sep {
+      border-top: 2px solid var(--menu-sep);
+      margin: 0 1em 0.15em 1em;
+    }
+
+    /* Submenu support */
+    .submenu .nav-link {
+      padding-left: 2.1rem;
+      font-size: 0.98em;
+    }
+    .submenu .nav-link .bi {
+      font-size: 1.09em;
+    }
+    .submenu-section { margin-top:1px; margin-bottom:1px; }
+    .submenu-toggler {
+      border: none;
+      background: none;
+      padding: 0 0.2em 0 0.5em;
+      color: inherit;
+      font-size: 1.05em;
+      vertical-align: -1px;
+      cursor: pointer;
+    }
+
+    /* Hover y shadow effects */
+    .main-navbar, .offcanvas-menu {
+      box-shadow: 0 2px 14px 0 rgba(24,119,242,0.06);
+    }
+    .nav-link, .btn {
+      transition: background 0.16s, color 0.16s;
+    }
+
+    /* Tema switcher */
+    .theme-toggle {
+      background: transparent;
+      border: none;
+      color: var(--bs-body-color) !important;
+      font-size: 1.1em;
+      margin-left: .75em;
+      cursor: pointer;
+    }
+    .theme-toggle:focus{ outline: 1.5px solid var(--main-blue); }
+    .theme-toggle .bi {font-size: 1.23em; vertical-align: -3px;}
+
+    /* Accesibilidad y mobile */
+    @media (max-width: 991.98px) {
+      .menu-tabs { display: none !important; }
+      .navbar-toggler{ display: block!important; }
+    }
+    @media (min-width: 992px) {
+      .navbar-toggler { display:none!important;}
+      .offcanvas{display:none!important;}
+      .menu-tabs { display: flex!important;}
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <!-- Top nav -->
+  <nav class="main-navbar navbar sticky-top">
+    <span class="navbar-brand me-3">
+      <i class="bi bi-box-seam"></i> Sistema de Inventario
+    </span>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainOffcanvas" aria-controls="mainOffcanvas" aria-label="Abrir menú">
+      <i class="bi bi-list" style="font-size:1.5em;"></i>
+    </button>
+    <div id="menuTabs" class="menu-tabs nav nav-tabs flex-nowrap flex-grow-1"></div>
+    <button class="theme-toggle ms-2" id="themeToggleBtn" title="Cambiar tema">
+      <i class="bi bi-moon-stars"></i>
+    </button>
+  </nav>
+  <!-- Offcanvas for mobile -->
+  <div class="offcanvas offcanvas-start offcanvas-menu" tabindex="-1" id="mainOffcanvas" aria-labelledby="mainOffcanvasLabel">
+    <div class="offcanvas-header">
+      <span class="navbar-brand">
+        <i class="bi bi-box-seam"></i> Inventario
+      </span>
+      <button type="button" class="btn btn-sm border-0 pb-1" data-bs-dismiss="offcanvas" aria-label="Cerrar">
+        <i class="bi bi-x fs-3"></i>
+      </button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="offcanvasMenu"></div>
+      <button class="theme-toggle mt-3" id="themeToggleBtnMobile" title="Cambiar tema"><i class="bi bi-moon-stars"></i> Tema</button>
+    </div>
+  </div>
+  <!-- Contenido demo -->
+  <div class="container my-5">
+    <div class="alert alert-info shadow-sm"><b>Demo:</b> Haz clic en las opciones o submenús del menú superior.</div>
+    <div id="selectedEventInfo" class="card shadow-sm p-3"></div>
+  </div>
+  <!-- Menu JSON dinámico -->
+  <script type="application/json" id="menuJson">
+  [
+    { "menuKey": "group_system", "title": "Sistema", "eventType": "group", "icon": "bi-pc-display", "id": "1", "group": "Sistema de Inventario" },
+    { "menuKey": "dashboard", "title": "Panel", "eventType": "url", "url": "/panel", "icon": "bi-speedometer2", "id": "2", "parentId": "1" },
+    { "menuKey": "inv", "title": "Inventario", "eventType": "submenu", "icon": "bi-box-seam", "id": "3", "parentId": "1" },
+    { "menuKey": "inv_art", "title": "Artículos", "eventType": "url", "url": "/articulos", "icon": "bi-bag-fill", "id": "4", "parentId": "3" },
+    { "menuKey": "inv_cat", "title": "Categorías", "eventType": "url", "url": "/categorias", "icon": "bi-tags", "id": "5", "parentId": "3" },
+    { "menuKey": "inv_movs", "title": "Movimientos", "eventType": "submenu", "icon": "bi-graph-up", "id": "6", "parentId": "3" },
+    { "menuKey": "inv_mov_in", "title": "Entradas", "eventType": "url", "url": "/entradas", "icon": "bi-arrow-bar-down", "id": "7", "parentId": "6" },
+    { "menuKey": "inv_mov_out", "title": "Salidas", "eventType": "url", "url": "/salidas", "icon": "bi-arrow-bar-up", "id": "8", "parentId": "6" },
+    { "menuKey": "group_reports", "title": "Reportes", "eventType": "group", "icon": "bi-clipboard-data", "id": "10", "group": "Sistema de Inventario" },
+    { "menuKey": "rep_inventory", "title": "Resumen", "eventType": "url", "url": "/reporte-resumen", "icon": "bi-file-earmark-bar-graph", "id": "11", "parentId": "10" },
+    { "menuKey": "rep_custom", "title": "Personalizado", "eventType": "modal", "icon": "bi-sliders", "id": "12", "parentId": "10" },
+    { "menuKey": "sep1", "eventType": "separator", "id": "sep1", "group": "Sistema de Inventario" },
+    { "menuKey": "group_config", "title": "Configuración", "eventType": "group", "icon": "bi-gear", "id": "20", "group": "Sistema de Inventario" },
+    { "menuKey": "conf_gen", "title": "General", "eventType": "url", "url": "/config-general", "icon": "bi-gear-wide", "id": "21", "parentId": "20" },
+    { "menuKey": "conf_user", "title": "Usuarios", "eventType": "url", "url": "/usuarios", "icon": "bi-person-badge", "id": "22", "parentId": "20" },
+    { "menuKey": "sep2", "eventType": "separator", "id": "sep2", "group": "Sistema de Inventario" },
+    { "menuKey": "logout", "title": "Cerrar sesión", "eventType": "js-action", "icon": "bi-box-arrow-right", "id": "100", "group": "Sistema de Inventario" }
+  ]
+  </script>
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Menú JS -->
+  <script>
+    // --- Demo event logic ---
+    function handleMenuEvent(menu) {
+      const show = (msg) => {
+        document.getElementById('selectedEventInfo').innerHTML = '<pre style="white-space:pre-wrap;font-size:1.07em;">' +
+          `<strong>Evento:</strong> ${menu.eventType}\n` +
+          `<strong>Título:</strong> ${menu.title || ''}\n` +
+          `<strong>URL:</strong> ${menu.url || ''}\n` +
+          `<strong>ID:</strong> ${menu.id || ''}\n` +
+          '<em>(Personaliza esta función para conectar con tus acciones reales...)</em>';
+      }
+      if (menu.eventType === "url") {
+        window.history.pushState({},"", menu.url);
+        show(menu);
+      } else if (menu.eventType === "modal") {
+        alert(`Abrir modal: ${menu.title}`);
+        show(menu);
+      } else if (menu.eventType === "js-action") {
+        alert("Cerrar sesión demo...");
+        show(menu);
+      } else {
+        show(menu);
+      }
+    }
+
+    // --- Menu builder ---
+    function getMenuData() {
+      const menuJson = document.getElementById('menuJson').textContent;
+      return JSON.parse(menuJson);
+    }
+
+    // Construye jerarquía padre-hijos a partir de la lista plana
+    function buildTree(menuList) {
+      // Agrupa por parentId
+      const menuMap = {};
+      menuList.forEach(m => {menuMap[m.id]=Object.assign({},m,{children:[]});});
+      const tree = [];
+      menuList.forEach(m=>{
+        if(m.parentId && menuMap[m.parentId])
+          menuMap[m.parentId].children.push(menuMap[m.id]);
+        else if(!m.parentId) tree.push(menuMap[m.id]);
+      });
+      return tree;
+    }
+
+    // Devuelve los grupos principales para los tabs/offcanvas
+    function getGroups(menuList) {
+      const groups = [];
+      let curGroup = null;
+      for (let m of menuList) {
+        if (m.eventType === "separator") {
+          if (curGroup) curGroup.items.push({separator: true});
+        } else if (m.eventType === "group" && m.group) {
+          if (!curGroup || curGroup.title !== m.group) {
+            curGroup = { title: m.group, items: [] };
+            groups.push(curGroup);
+          }
+          curGroup.items.push(m);
+        } else if (curGroup) {
+          curGroup.items.push(m);
+        }
+      }
+      return groups;
+    }
+
+    // Renderiza el menú tipo Tabs
+    function renderMenuTabs(menuList) {
+      const menuTabs = document.getElementById("menuTabs");
+      menuTabs.innerHTML = "";
+      const groups = getGroups(menuList);
+      groups.forEach((grp, gidx) => {
+        grp.items.forEach((m,i) => {
+          if(m.separator){ menuTabs.insertAdjacentHTML('beforeend', `<div class="menu-sep"></div>`); return; }
+          if(m.eventType === "group") {
+            // Tab raíz
+            const tabId = "tab_"+m.id; // para submenús/collapse
+            menuTabs.insertAdjacentHTML('beforeend', `
+              <a class="nav-link d-flex align-items-center gap-2" id="${tabId}"
+                 role="tab" data-bs-toggle="tab"
+                 aria-controls="${tabId}_menu"
+                 href="javascript:void(0);"
+                 tabindex="0"
+                 data-menuid="${m.id}">
+                <i class="bi ${m.icon||'bi-menu-button'}"></i> <span>${m.title}</span>
+              </a>
+            `);
+          }
+        });
+      });
+      // Activar primero por defecto
+      let firstTab = menuTabs.querySelector('.nav-link');
+      if(firstTab) firstTab.classList.add('active');
+      // Tab contenido (menú hijo)
+      renderTabContents(menuList);
+      // Eventos
+      menuTabs.querySelectorAll('.nav-link').forEach(tab=>{
+        tab.addEventListener('click', ()=>{
+          menuTabs.querySelectorAll('.nav-link').forEach(e=>e.classList.remove('active'));
+          tab.classList.add('active');
+          renderTabContents(menuList, tab.dataset.menuid)
+        });
+      });
+    }
+
+    // Renderiza el contenido del tab activo (submenú colapsable)
+    function renderTabContents(menuList, activeMenuId=null) {
+      // Remover viejo contenedor si existe
+      document.querySelectorAll('.tab-content-menu').forEach(e=>e.remove());
+      // Buscar grupo activo
+      if(!activeMenuId){
+        const firstGroup = menuList.find(m => m.eventType === "group");
+        activeMenuId = firstGroup?.id;
+      }
+      if(!activeMenuId) return;
+      const menuTree = buildTree(menuList);
+      const groupNode = menuTree.find(m => m.id == activeMenuId);
+      if(!groupNode) return;
+      // Render menú de primer nivel
+      const wrapper = document.createElement('div');
+      wrapper.className = "tab-content-menu d-flex gap-2 align-items-end ms-3";
+      wrapper.style.marginTop = '-8px';
+      groupNode.children.forEach(m => {
+        if(m.eventType === "submenu"){
+          wrapper.appendChild(renderSubmenu(m));
+        } else if(m.eventType === "url" || m.eventType === "modal" || m.eventType === "js-action") {
+          const btn = document.createElement('button');
+          btn.className = "btn btn-light shadow-sm d-flex align-items-center gap-2";
+          btn.innerHTML = `<i class="bi ${m.icon||'bi-link-45deg'}"></i>${m.title}`;
+          btn.onclick = ()=>handleMenuEvent(m);
+          btn.setAttribute('tabindex',0);
+          wrapper.appendChild(btn);
+        }
+      });
+      document.querySelector('.main-navbar').appendChild(wrapper);
+    }
+
+    // Renderiza submenú colapsable tipo cascada
+    function renderSubmenu(node){
+      const section = document.createElement('div');
+      section.className = 'submenu-section';
+      // Toggler
+      const togglerId = 'submenu_'+node.id + "_tab";
+      section.innerHTML = `
+        <button class="btn btn-outline-light d-flex align-items-center gap-2 submenu-toggler shadow-sm" data-bs-toggle="collapse" data-bs-target="#${togglerId}" aria-expanded="false" aria-controls="${togglerId}">
+          <i class="bi ${node.icon||'bi-list'}"></i> ${node.title} <i class="bi bi-caret-down-fill ms-1"></i>
+        </button>
+        <div class="collapse submenu" id="${togglerId}" aria-label="${node.title}">
+        </div>
+      `;
+      // Submenú items
+      setTimeout(()=>{
+        const sc = section.querySelector('.submenu');
+        node.children.forEach(m=>{
+          if(m.eventType==="submenu") sc.appendChild(renderSubmenu(m));
+          else if(["url","modal","js-action"].includes(m.eventType)){
+            const a = document.createElement('a');
+            a.className = "nav-link d-flex align-items-center gap-2";
+            a.setAttribute('href',"javascript:void(0)");
+            a.innerHTML = `<i class="bi ${m.icon||'bi-link-45deg'}"></i> ${m.title}`;
+            a.setAttribute('tabindex',0);
+            a.onclick = ()=>handleMenuEvent(m);
+            sc.appendChild(a);
+          }
+        });
+      },5);
+      return section;
+    }
+
+    // Renderiza el menú para offcanvas (móvil)
+    function renderMenuOffcanvas(menuList) {
+      const panel = document.getElementById("offcanvasMenu");
+      panel.innerHTML = "";
+      const groups = getGroups(menuList);
+      groups.forEach((grp,gidx)=>{
+        if(grp.title) panel.insertAdjacentHTML('beforeend', `<div class="offcanvas-group-title">${grp.title}</div>`);
+        grp.items.forEach(m => {
+          if(m.separator){panel.insertAdjacentHTML('beforeend', `<div class="offcanvas-sep"></div>`);return;}
+          if(m.eventType === "group") {
+            if(m.title) panel.insertAdjacentHTML('beforeend', `<div class="offcanvas-group-title">${m.title}</div>`);
+            const groupNode = buildTree(menuList).find(n=>n.id==m.id);
+            if(!groupNode) return;
+            groupNode.children.forEach(ch=>{
+              if(ch.eventType==="submenu") panel.appendChild(renderSubmenuOffcanvas(ch));
+              else if(["url","modal","js-action"].includes(ch.eventType)){
+                const a = document.createElement('a');
+                a.className = "nav-link d-flex align-items-center gap-2";
+                a.setAttribute('href',"javascript:void(0)");
+                a.innerHTML = `<i class="bi ${ch.icon||'bi-link-45deg'}"></i> ${ch.title}`;
+                a.setAttribute('tabindex',0);
+                a.onclick = ()=>{handleMenuEvent(ch);bootstrap.Offcanvas.getOrCreateInstance(document.getElementById("mainOffcanvas")).hide()};
+                panel.appendChild(a);
+              }
+            });
+          }
+        });
+      });
+    }
+
+    // Submenú Offcanvas (colapsable anidado)
+    function renderSubmenuOffcanvas(node) {
+      const section = document.createElement('div');
+      section.className = 'submenu-section';
+      const togglerId = 'submenu_'+node.id + "_offc";
+      section.innerHTML = `
+        <button class="btn d-flex align-items-center gap-2 submenu-toggler w-100" data-bs-toggle="collapse" data-bs-target="#${togglerId}" aria-expanded="false" aria-controls="${togglerId}">
+          <i class="bi ${node.icon||'bi-list'}"></i> ${node.title} <i class="bi bi-caret-down-fill ms-1"></i>
+        </button>
+        <div class="collapse submenu" id="${togglerId}" aria-label="${node.title}">
+        </div>
+      `;
+      setTimeout(()=>{
+        const sc = section.querySelector('.submenu');
+        node.children.forEach(m=>{
+          if(m.eventType==="submenu") sc.appendChild(renderSubmenuOffcanvas(m));
+          else if(["url","modal","js-action"].includes(m.eventType)){
+            const a = document.createElement('a');
+            a.className = "nav-link d-flex align-items-center gap-2";
+            a.setAttribute('href',"javascript:void(0)");
+            a.innerHTML = `<i class="bi ${m.icon||'bi-link-45deg'}"></i> ${m.title}`;
+            a.setAttribute('tabindex',0);
+            a.onclick = ()=>{handleMenuEvent(m);bootstrap.Offcanvas.getOrCreateInstance(document.getElementById("mainOffcanvas")).hide()};
+            sc.appendChild(a);
+          }
+        });
+      },5);
+      return section;
+    }
+
+    // Soporte tema dark/blue
+    function updateThemeUI(theme){
+      document.body.setAttribute("data-theme", theme);
+      // Icono acorde
+      const icon = theme === "dark" ? 'bi-moon-stars' : 'bi-facebook';
+      document.getElementById("themeToggleBtn").innerHTML = `<i class="bi ${icon}"></i>`;
+      document.getElementById("themeToggleBtnMobile").innerHTML = `<i class="bi ${icon}"></i> Tema`;
+    }
+    function toggleTheme(){
+      let cur = document.body.getAttribute('data-theme');
+      let next = (cur==="dark") ? "blue" : "dark";
+      document.body.setAttribute('data-theme', next);
+      localStorage.setItem("menu_theme", next);
+      updateThemeUI(next);
+    }
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Carga tema
+      let theme = localStorage.getItem("menu_theme") || "dark";
+      updateThemeUI(theme);
+      document.body.setAttribute("data-theme", theme);
+
+      // Carga JSON menú
+      let menuData = getMenuData();
+      renderMenuTabs(menuData);
+      renderMenuOffcanvas(menuData);
+
+      // Botón tema
+      document.getElementById("themeToggleBtn").onclick = toggleTheme;
+      document.getElementById("themeToggleBtnMobile").onclick = toggleTheme;
+    });
+  </script>
+</body>
+</html>
